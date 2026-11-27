@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love & City Chemistry — Kalkulator Kecocokan Nama & Kota</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            love: {
+              rose: '#F43F5E',
+              crimson: '#E11D48',
+              violet: '#8B5CF6',
+              dark: '#09090F',
+              card: '#12121D',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & glassmorphism helpers */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27273A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F43F5E;
+    }
+    .glass-panel {
+      background: rgba(18, 18, 29, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .receipt-edge {
+      background-image: radial-gradient(circle at 10px 0, transparent 0, transparent 5px, rgba(24, 24, 38, 0.95) 6px);
+      background-size: 20px 10px;
+      background-repeat: repeat-x;
+    }
+  </style>
+</head>
+<body class="bg-[#09090F] text-slate-100 font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-rose-500 selection:text-white">
+
+  <!-- Ambient Background Blobs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-32 -left-24 w-80 h-80 bg-rose-600/20 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-28 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute -bottom-32 left-1/4 w-80 h-80 bg-pink-600/15 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
+    <div class="bg-slate-900/95 border border-rose-500/70 text-white px-4 py-3 rounded-2xl shadow-2xl shadow-rose-500/20 flex items-center gap-3 text-sm font-medium max-w-md">
+      <span class="flex h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+      <span id="toast-msg">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-3xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+
+    <!-- 1. Header -->
+    <header class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl text-center space-y-2.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-rose-500/20 to-violet-500/20 border border-rose-500/30 text-rose-300 font-mono text-xs font-semibold">
+        <span>💘</span>
+        <span>LOVE & CITY CHEMISTRY ENGINE v2.6</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-rose-200 to-violet-300 bg-clip-text text-transparent">
+        Seberapa Cocok Kalian?
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
+        Uji frekuensi nama, analisis dinamika jarak antar-kota & zona waktu, hingga prediksi plot twist hubungan kalian siap share ke Threads.
+      </p>
+    </header>
+
+    <!-- 2. Form Input Utama -->
+    <section class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+      <!-- Top Utility Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+          Data Pasangan
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fillRandomExample()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-rose-300 transition-all active:scale-95 cursor-pointer flex items-center gap-1.5">
+            <span>🎲</span>
+            <span>Coba Contoh Pasangan</span>
+          </button>
+          <button type="button" onclick="swapInputs()" title="Tukar Posisi" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition-all active:scale-95 cursor-pointer flex items-center gap-1">
+            <span>⇄</span>
+            <span class="hidden sm:inline">Tukar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Datalist Kota Populer Indonesia -->
+      <datalist id="indonesia-cities">
+        <option value="Jakarta"></option>
+        <option value="Bandung"></option>
+        <option value="Surabaya"></option>
+        <option value="Yogyakarta"></option>
+        <option value="Banjarmasin"></option>
+        <option value="Banjarbaru"></option>
+        <option value="Makassar"></option>
+        <option value="Medan"></option>
+        <option value="Denpasar (Bali)"></option>
+        <option value="Malang"></option>
+        <option value="Semarang"></option>
+        <option value="Balikpapan"></option>
+        <option value="Samarinda"></option>
+        <option value="Palembang"></option>
+        <option value="Tangerang"></option>
+        <option value="Bekasi"></option>
+        <option value="Depok"></option>
+        <option value="Bogor"></option>
+        <option value="Solo"></option>
+        <option value="Pontianak"></option>
+        <option value="Manado"></option>
+        <option value="Pekanbaru"></option>
+        <option value="Batam"></option>
+        <option value="Padang"></option>
+        <option value="Lampung"></option>
+        <option value="Lombok (Mataram)"></option>
+        <option value="Jayapura"></option>
+        <option value="Ambon"></option>
+      </datalist>
+
+      <!-- Grid Input: Kamu vs Doi -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Kartu Input 1: Kamu -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-rose-500/25 space-y-3.5">
+          <div class="flex items-center gap-2 text-xs font-mono font-bold text-rose-400 uppercase tracking-wider">
+            <span>👤</span>
+            <span>Pihak Pertama (Kamu)</span>
+          </div>
+          <div class="space-y-1.5">
+            <label for="name-a" class="block text-xs font-medium text-slate-300">Nama Kamu</label>
+            <input type="text" id="name-a" placeholder="Contoh: Raka" class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-white px-3.5 py-2.5 text-sm outline-none transition-all" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="city-a" class="block text-xs font-medium text-slate-300">Asal Kota Kamu</label>
+            <input type="text" id="city-a" list="indonesia-cities" placeholder="Ketik atau pilih kota..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-white px-3.5 py-2.5 text-sm outline-none transition-all" />
+          </div>
+        </div>
+
+        <!-- Kartu Input 2: Doi -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-violet-500/25 space-y-3.5">
+          <div class="flex items-center gap-2 text-xs font-mono font-bold text-violet-400 uppercase tracking-wider">
+            <span>💖</span>
+            <span>Pihak Kedua (Doi / Pasangan)</span>
+          </div>
+          <div class="space-y-1.5">
+            <label for="name-b" class="block text-xs font-medium text-slate-300">Nama Doi</label>
+            <input type="text" id="name-b" placeholder="Contoh: Nadya" class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 text-white px-3.5 py-2.5 text-sm outline-none transition-all" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="city-b" class="block text-xs font-medium text-slate-300">Asal Kota Doi</label>
+            <input type="text" id="city-b" list="indonesia-cities" placeholder="Ketik atau pilih kota..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 text-white px-3.5 py-2.5 text-sm outline-none transition-all" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan Mode Hubungan (Pills) -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+          Status / Mode Hubungan Saat Ini
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="mode-pills">
+          <button type="button" data-mode="Baru PDKT / Gebetan" onclick="selectMode(this)" class="mode-pill active px-3 py-2.5 rounded-xl text-xs font-semibold border border-rose-500 bg-rose-500/20 text-white transition-all cursor-pointer text-center">
+            ✨ Baru PDKT
+          </button>
+          <button type="button" data-mode="HTS / Situasi Rumit" onclick="selectMode(this)" class="mode-pill px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white transition-all cursor-pointer text-center">
+            🌀 HTS / Rumit
+          </button>
+          <button type="button" data-mode="Sudah Pacaran" onclick="selectMode(this)" class="mode-pill px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white transition-all cursor-pointer text-center">
+            💍 Sudah Pacaran
+          </button>
+          <button type="button" data-mode="Cek Iseng Aja" onclick="selectMode(this)" class="mode-pill px-3 py-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-slate-950/60 text-slate-400 hover:text-white transition-all cursor-pointer text-center">
+            👀 Cek Iseng Aja
+          </button>
+        </div>
+      </div>
+
+      <!-- Tombol Hitung Utama -->
+      <button type="button" id="calculate-btn" onclick="calculateCompatibility()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-violet-600 hover:from-rose-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base tracking-wide shadow-xl shadow-rose-600/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+        <span id="calc-icon" class="text-lg">🔮</span>
+        <span id="calc-text">HITUNG CHEMISTRY KAMI</span>
+      </button>
+    </section>
+
+    <!-- 3. Hasil Analisis Lengkap (Muncul setelah dihitung) -->
+    <div id="result-wrapper" class="hidden space-y-6">
+
+      <!-- Kartu Utama Skor & Archetype -->
+      <section class="glass-panel border border-rose-500/30 rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-60 h-60 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-8 relative z-10">
+          <!-- Circular Progress Ring -->
+          <div class="relative w-40 h-40 sm:w-44 sm:h-44 shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none" />
+              <circle id="progress-ring" cx="60" cy="60" r="52" stroke="url(#loveGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="326.72" stroke-dashoffset="326.72" class="transition-all duration-1000 ease-out" />
+              <defs>
+                <linearGradient id="loveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F43F5E" />
+                  <stop offset="50%" stop-color="#EC4899" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="score-number" class="text-3xl sm:text-4xl font-extrabold text-white font-mono">0%</span>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-rose-300 mt-0.5">Match Rate</span>
+            </div>
+          </div>
+
+          <!-- Detail Gelar & Pasangan -->
+          <div class="flex-1 text-center md:text-left space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono font-bold">
+              <span id="archetype-emoji">💫</span>
+              <span id="archetype-tag">ARCHETYPE TERDETEKSI</span>
+            </div>
+
+            <h2 id="archetype-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-tight">
+              Belahan Jiwa Satu Frekuensi
+            </h2>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs sm:text-sm font-medium text-slate-300">
+              <span id="pair-names" class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 font-semibold text-white">Raka & Nadya</span>
+              <span id="pair-cities" class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-rose-300 font-mono text-xs">Jakarta ⇄ Bandung</span>
+              <span id="pair-mode" class="px-3 py-1 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs">Baru PDKT</span>
+            </div>
+
+            <p id="archetype-tagline" class="text-slate-300 text-sm leading-relaxed">
+              Vibes kalian sinkron tanpa perlu banyak kode. Obrolan nyambung dari hal paling serius sampai meme paling receh.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 Bar Meteran Dimensi Chemistry -->
+        <div class="mt-7 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Bar 1 -->
+          <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/5 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">😂 Frekuensi Bercanda & Receh</span>
+              <span id="stat-humor-val" class="font-mono text-rose-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="stat-humor-bar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Bar 2 -->
+          <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/5 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">🛡️ Ketahanan Mental & Anti-Ghosting</span>
+              <span id="stat-loyalty-val" class="font-mono text-violet-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="stat-loyalty-bar" class="h-full bg-gradient-to-r from-violet-500 to-indigo-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Bar 3 -->
+          <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/5 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">🍜 Kekompakan Jajan & Kuliner</span>
+              <span id="stat-food-val" class="font-mono text-amber-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="stat-food-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Bar 4 -->
+          <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/5 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">✈️ Daya Tahan Jarak Kota / LDR</span>
+              <span id="stat-ldr-val" class="font-mono text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="stat-ldr-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analisis Lintas Kota & Prediksi Plot Twist -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Kartu Analisis Kota -->
+        <section class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-rose-400 font-bold">🗺️ City Synergy Analysis</span>
+            <span id="city-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">Satu Pulau</span>
+          </div>
+          <h3 id="city-headline" class="text-base sm:text-lg font-bold text-white">
+            Ujian Kuota & Ongkos Perjalanan
+          </h3>
+          <p id="city-analysis" class="text-sm text-slate-300 leading-relaxed">
+            Analisis jarak antara kota kalian akan muncul di sini.
+          </p>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span id="timezone-info">Zona Waktu: WIB ⇄ WIB</span>
+            <span id="ldr-risk" class="text-rose-300">Risiko Kangen: Tinggi</span>
+          </div>
+        </section>
+
+        <!-- Kartu Rekomendasi First Date -->
+        <section class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-violet-400 font-bold">📍 Agenda Ketemuan Ideal</span>
+            <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300">Date Idea</span>
+          </div>
+          <h3 id="date-title" class="text-base sm:text-lg font-bold text-white">
+            Coffee Shop Hopping & Jalan Sore
+          </h3>
+          <p id="date-desc" class="text-sm text-slate-300 leading-relaxed">
+            Rekomendasi aktivitas ketemuan paling pas buat kalian berdua.
+          </p>
+          <div class="pt-2 border-t border-white/10 text-xs font-mono text-slate-400">
+            <span>💡 Tip: </span><span id="date-tip" class="text-slate-200">Jangan lupa abadikan foto berdua!</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Prediksi Skenario & Plot Twist -->
+      <section class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-3">
+        <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">
+          <span>🎬</span>
+          <span>Prediksi Skenario & "Plot Twist" Hubungan</span>
+        </div>
+        <p id="plot-twist-text" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+          Skenario lengkap kalian akan tampil di sini.
+        </p>
+      </section>
+
+      <!-- Struk / Sertifikat Kecocokan & Tombol Share -->
+      <section class="bg-[#181826] border border-white/15 rounded-3xl overflow-hidden shadow-2xl">
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-dashed border-slate-700 pb-3">
+            <div>
+              <div class="text-xs font-mono text-rose-400 font-bold">OFFICIAL CHEMISTRY RECEIPT</div>
+              <div id="receipt-id" class="text-[11px] font-mono text-slate-500">NO. REG: #LV-2026-8841</div>
+            </div>
+            <span class="text-2xl animate-float">💌</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+            <div class="bg-slate-950/60 p-3 rounded-xl border border-white/5">
+              <div class="text-slate-500">SUBJEK A</div>
+              <div id="receipt-a" class="text-white font-bold truncate mt-0.5">Raka (Jakarta)</div>
+            </div>
+            <div class="bg-slate-950/60 p-3 rounded-xl border border-white/5">
+              <div class="text-slate-500">SUBJEK B</div>
+              <div id="receipt-b" class="text-white font-bold truncate mt-0.5">Nadya (Bandung)</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="button" onclick="copyForThreads()" class="flex-1 py-3.5 px-4 rounded-xl bg-white text-slate-950 hover:bg-rose-50 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+              <span>📋</span>
+              <span>Salin Teks untuk Threads</span>
+            </button>
+            <button type="button" onclick="downloadReceiptPNG()" class="flex-1 py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+              <span>🖼️</span>
+              <span>Simpan Kartu PNG</span>
+            </button>
+          </div>
+        </div>
+        <div class="h-2.5 w-full bg-slate-950 receipt-edge"></div>
+      </section>
+
+    </div>
+
+    <!-- 4. Riwayat Cek (LocalStorage) -->
+    <section id="history-section" class="glass-panel border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🕒</span>
+          <h2 class="text-sm sm:text-base font-bold text-white">Riwayat Cek Terakhir</h2>
+        </div>
+        <button type="button" onclick="clearHistory()" class="text-xs font-mono text-slate-400 hover:text-rose-400 transition-colors cursor-pointer">
+          Hapus Semua
+        </button>
+      </div>
+
+      <div id="history-list" class="space-y-2.5">
+        <p class="text-xs text-slate-500 text-center py-4 font-mono">Belum ada riwayat pengecekan. Yuk mulai tes pertama!</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 pb-6 font-mono">
+      Love & City Chemistry Calculator • Dibuat untuk hiburan & seru-seruan di Threads ✨
+    </footer>
+  </div>
+
+  <!-- Hidden Canvas & Clipboard Helper -->
+  <canvas id="export-canvas" width="1080" height="1350" class="hidden"></canvas>
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // ==========================================
+    // 1. DATABASE KOTA INDONESIA & ZONA WAKTU
+    // ==========================================
+    const CITY_DB = {
+      "jakarta": { region: "Jawa", tz: "WIB", vibe: "metropolitan sibuk & macet" },
+      "bandung": { region: "Jawa", tz: "WIB", vibe: "kota sejuk & penuh coffee shop" },
+      "surabaya": { region: "Jawa", tz: "WIB", vibe: "kota pahlawan yang sat-set & blak-blakan" },
+      "yogyakarta": { region: "Jawa", tz: "WIB", vibe: "kota romantis penuh angkringan & kenangan" },
+      "jogja": { region: "Jawa", tz: "WIB", vibe: "kota romantis penuh angkringan & kenangan" },
+      "malang": { region: "Jawa", tz: "WIB", vibe: "kota dingin yang bikin betah ngobrol lama" },
+      "semarang": { region: "Jawa", tz: "WIB", vibe: "kota lumpia & senja pesisir" },
+      "solo": { region: "Jawa", tz: "WIB", vibe: "kota kalem penuh kuliner legendaris" },
+      "bogor": { region: "Jawa", tz: "WIB", vibe: "kota hujan yang selalu butuh kehangatan" },
+      "depok": { region: "Jawa", tz: "WIB", vibe: "kota penuh cerita tak terduga" },
+      "tangerang": { region: "Jawa", tz: "WIB", vibe: "kota satelit penuh tempat nongkrong" },
+      "bekasi": { region: "Jawa", tz: "WIB", vibe: "planet mandiri penuh pejuang tangguh" },
+      "banjarmasin": { region: "Kalimantan", tz: "WITA", vibe: "kota seribu sungai yang hangat & ramah" },
+      "banjarbaru": { region: "Kalimantan", tz: "WITA", vibe: "kota idaman yang tenang & estetik" },
+      "balikpapan": { region: "Kalimantan", tz: "WITA", vibe: "kota minyak yang rapi & modern" },
+      "samarinda": { region: "Kalimantan", tz: "WITA", vibe: "kota tepian Sungai Mahakam" },
+      "pontianak": { region: "Kalimantan", tz: "WIB", vibe: "kota khatulistiwa penuh kopi legendaris" },
+      "makassar": { region: "Sulawesi", tz: "WITA", vibe: "kota angin mamiri yang pemberani & setia" },
+      "manado": { region: "Sulawesi", tz: "WITA", vibe: "kota nyiur melambai yang ceria" },
+      "medan": { region: "Sumatera", tz: "WIB", vibe: "kota tegas dengan cinta tanpa basa-basi" },
+      "palembang": { region: "Sumatera", tz: "WIB", vibe: "kota pempek & jembatan Ampera" },
+      "pekanbaru": { region: "Sumatera", tz: "WIB", vibe: "kota bertuah yang hangat" },
+      "padang": { region: "Sumatera", tz: "WIB", vibe: "kota kuliner juara & penuh perantau setia" },
+      "batam": { region: "Sumatera", tz: "WIB", vibe: "kota pulau yang dekat ke mana-mana" },
+      "lampung": { region: "Sumatera", tz: "WIB", vibe: "gerbang Sumatera penuh pantai cantik" },
+      "denpasar (bali)": { region: "Bali & Nusa Tenggara", tz: "WITA", vibe: "pulau dewata penuh sunset magis" },
+      "bali": { region: "Bali & Nusa Tenggara", tz: "WITA", vibe: "pulau dewata penuh sunset magis" },
+      "lombok (mataram)": { region: "Bali & Nusa Tenggara", tz: "WITA", vibe: "pulau seribu masjid yang eksotis" },
+      "jayapura": { region: "Papua", tz: "WIT", vibe: "mutiara hitam di ujung timur yang indah" },
+      "ambon": { region: "Maluku", tz: "WIT", vibe: "kota musik penuh suara merdu" }
+    };
+
+    const EXAMPLE_PAIRS = [
+      { nameA: "Raka", cityA: "Jakarta", nameB: "Nadya", cityB: "Bandung", mode: "Baru PDKT / Gebetan" },
+      { nameA: "Dimas", cityA: "Banjarmasin", nameB: "Alya", cityB: "Yogyakarta", mode: "HTS / Situasi Rumit" },
+      { nameA: "Fajar", cityA: "Surabaya", nameB: "Tari", cityB: "Surabaya", mode: "Sudah Pacaran" },
+      { nameA: "Kevin", cityA: "Makassar", nameB: "Salsa", cityB: "Medan", mode: "Baru PDKT / Gebetan" },
+      { nameA: "Bima", cityA: "Malang", nameB: "Citra", cityB: "Denpasar (Bali)", mode: "Cek Iseng Aja" }
+    ];
+
+    let selectedMode = "Baru PDKT / Gebetan";
+    let lastResultData = null;
+
+    // ==========================================
+    // 2. FUNGSI INTERAKSI FORM
+    // ==========================================
+    function selectMode(btn) {
+      document.querySelectorAll(".mode-pill").forEach(el => {
+        el.classList.remove("active", "border-rose-500", "bg-rose-500/20", "text-white");
+        el.classList.add("border-white/10", "bg-slate-950/60", "text-slate-400");
+      });
+      btn.classList.add("active", "border-rose-500", "bg-rose-500/20", "text-white");
+      btn.classList.remove("border-white/10", "bg-slate-950/60", "text-slate-400");
+      selectedMode = btn.getAttribute("data-mode");
+    }
+
+    function swapInputs() {
+      const nameA = document.getElementById("name-a");
+      const cityA = document.getElementById("city-a");
+      const nameB = document.getElementById("name-b");
+      const cityB = document.getElementById("city-b");
+
+      [nameA.value, nameB.value] = [nameB.value, nameA.value];
+      [cityA.value, cityB.value] = [cityB.value, cityA.value];
+      showToast("Posisi nama & kota berhasil ditukar!");
+    }
+
+    function fillRandomExample() {
+      const pick = EXAMPLE_PAIRS[Math.floor(Math.random() * EXAMPLE_PAIRS.length)];
+      document.getElementById("name-a").value = pick.nameA;
+      document.getElementById("city-a").value = pick.cityA;
+      document.getElementById("name-b").value = pick.nameB;
+      document.getElementById("city-b").value = pick.cityB;
+
+      const targetPill = Array.from(document.querySelectorAll(".mode-pill")).find(
+        p => p.getAttribute("data-mode") === pick.mode
+      );
+      if (targetPill) selectMode(targetPill);
+
+      calculateCompatibility();
+    }
+
+    // ==========================================
+    // 3. ALGORITMA HASH DETERMINISTIK & KOTA
+    // ==========================================
+    function deterministicHash(str) {
+      let h1 = 0xdeadbeef ^ str.length;
+      let h2 = 0x41c6ce57 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+    }
+
+    function normalizeCity(rawCity) {
+      const clean = rawCity.trim();
+      const key = clean.toLowerCase();
+      if (CITY_DB[key]) {
+        return { display: clean, ...CITY_DB[key] };
+      }
+      // Fallback untuk kota custom yang tidak ada di daftar preset
+      const fallbackHash = deterministicHash(key);
+      const regions = ["Nusantara", "Jawa", "Sumatera", "Kalimantan", "Sulawesi"];
+      return {
+        display: clean,
+        region: regions[fallbackHash % regions.length],
+        tz: "WIB",
+        vibe: "kota penuh cerita unik"
+      };
+    }
+
+    function analyzeCitySynergy(cityObjA, cityObjB, nameA, nameB, baseSeed) {
+      const sameCity = cityObjA.display.toLowerCase() === cityObjB.display.toLowerCase();
+      const sameRegion = cityObjA.region === cityObjB.region;
+      const sameTz = cityObjA.tz === cityObjB.tz;
+
+      if (sameCity) {
+        return {
+          type: "SAME_CITY",
+          badge: "Satu Kota • 0 KM",
+          bonus: 9,
+          ldrScore: 88 + (baseSeed % 12),
+          headline: `Satu Aspal di ${cityObjA.display}: Alasan Sibuk Gak Mempan!`,
+          analysis: `${nameA} dan ${nameB} sama-sama menghirup udara ${cityObjA.display} (${cityObjA.vibe}). Gak ada drama ongkos pesawat atau beda zona waktu—tinggal bilang "OTW" walau aslinya baru mandi.`,
+          tzInfo: `Zona Waktu: ${cityObjA.tz} (Sinkron 100%)`,
+          risk: "Risiko Kangen: Rendah (Bisa dadakan ketemu)",
+          dateTitle: `Eksplor Kuliner Malam & Coffee Shop di ${cityObjA.display}`,
+          dateDesc: `Keliling sudut ${cityObjA.display} tanpa tujuan pasti sambil berburu jajanan lokal favorit dan dengerin playlist berdua di jalan.`,
+          dateTip: "Jangan cuma wacana 'kapan-kapan ya', gas minggu ini!"
+        };
+      }
+
+      if (sameRegion) {
+        return {
+          type: "NEAR_CITY",
+          badge: `Satu Pulau (${cityObjA.region})`,
+          bonus: 4,
+          ldrScore: 72 + (baseSeed % 20),
+          headline: `${cityObjA.display} ⇄ ${cityObjB.display}: Jarak Tanggung yang Bikin Nagih`,
+          analysis: `Masih satu daratan di ${cityObjA.region}! Jarak antara ${cityObjA.display} dan ${cityObjB.display} cukup dekat buat ketemu pas weekend, tapi cukup jauh buat bikin ${nameA} & ${nameB} overthinking kalau chat dibalas singkat.`,
+          tzInfo: `Zona Waktu: ${cityObjA.tz} ⇄ ${cityObjB.tz}`,
+          risk: "Risiko Kangen: Sedang-Tinggi",
+          dateTitle: `Weekend Trip Tengah Jalan atau Kunjungan Balasan`,
+          dateDesc: `Bikin jadwal giliran: bulan ini ${nameA} main ke ${cityObjB.display} mencicipi kuliner khasnya, bulan depan giliran ${nameB} yang eksplor ${cityObjA.display}.`,
+          dateTip: "Pesan tiket jauh-jauh hari biar gak drama kehabisan kursi."
+        };
+      }
+
+      return {
+        type: "LDR_ISLAND",
+        badge: `LDR Lintas Pulau`,
+        bonus: -2,
+        ldrScore: 58 + (baseSeed % 36),
+        headline: `Pejuang LDR Lintas Pulau: ${cityObjA.display} ke ${cityObjB.display}`,
+        analysis: `Hubungan lintas ${cityObjA.region} (${cityObjA.tz}) dan ${cityObjB.region} (${cityObjB.tz}) butuh mental baja dan kuota internet unlimited. Kalau ${nameA} dan ${nameB} lolos fase ini, restu semesta hampir pasti di tangan!`,
+        tzInfo: `Zona Waktu: ${cityObjA.tz} ⇄ ${cityObjB.tz} ${sameTz ? "(Jam Sama)" : "(Beda Jam!)"}`,
+        risk: "Risiko Kangen: Ekstrem (Butuh Sleep Call)",
+        dateTitle: `Virtual Movie Date & Countdown Tiket Pesawat`,
+        dateDesc: `Nonton film bareng sambil on-cam sebelum tidur, sambil nyicil nabung buat tiket penerbangan ${cityObjA.display} - ${cityObjB.display}.`,
+        dateTip: "Komunikasi jelas lebih penting daripada cuma bilang 'aku kangen'."
+      };
+    }
+
+    function generateArchetype(score, citySynergy, mode, nameA, nameB) {
+      if (score >= 88) {
+        return {
+          emoji: "👑",
+          tag: "SOULMATE TIER • GODLIKE",
+          title: "Belahan Jiwa Satu Frekuensi",
+          tagline: `Kombinasi ${nameA} & ${nameB} punya resonansi langka. Tanpa banyak kode pun kalian sudah paham isi kepala masing-masing.`
+        };
+      }
+      if (score >= 76) {
+        if (citySynergy.type === "LDR_ISLAND") {
+          return {
+            emoji: "✈️",
+            tag: "LONG-DISTANCE WARRIORS",
+            title: "Pejuang LDR Lintas Pulau Paling Solid",
+            tagline: `Jarak ${citySynergy.badge} bukan halangan buat ${nameA} & ${nameB}. Justru rindu bikin obrolan kalian makin dalam setiap malam.`
+          };
+        }
+        return {
+          emoji: "🔥",
+          tag: "HIGH CHEMISTRY • CHAOTIC GOOD",
+          title: "Pasangan Tom & Jerry Versi Gemas",
+          tagline: `Kerjaan ${nameA} & ${nameB} tiap hari saling ledek dan adu argumen receh, tapi giliran berjauhan malah paling cepat nyariin.`
+        };
+      }
+      if (score >= 60) {
+        if (mode === "HTS / Situasi Rumit") {
+          return {
+            emoji: "🌀",
+            tag: "SITUATIONAL CHEMISTRY",
+            title: "Zona Nyaman Tanpa Kepastian",
+            tagline: `Perhatiannya sudah kayak pacaran, cemburunya sudah kayak pasangan sah, tapi status ${nameA} & ${nameB} masih menggantung di awan.`
+          };
+        }
+        return {
+          emoji: "⚡",
+          tag: "SLOW BURN ROMANCE",
+          title: "Cocok Pelan-Pelan Asal Konsisten",
+          tagline: `Chemistry ${nameA} & ${nameB} tipe yang tumbuh dari obrolan ringan. Makin sering ketemu atau ngobrol, makin kelihatan kliknya.`
+        };
+      }
+      if (score >= 42) {
+        return {
+          emoji: "🎢",
+          tag: "PLOT TWIST MAGNET",
+          title: "Hubungan Penuh Kejutan & Uji Nyali",
+          tagline: `Kadang super akrab sampai lupa waktu, besoknya mendadak kaku kayak orang baru kenal. Butuh ekstra usaha dari ${nameA} & ${nameB}.`
+        };
+      }
+      return {
+        emoji: "🧯",
+        tag: "KARMIC LESSON",
+        title: "Ujian Kesabaran & Pendewasaan Diri",
+        tagline: `Semesta mempertemukan ${nameA} & ${nameB} mungkin bukan buat langsung ke pelaminan, tapi buat saling belajar memahami karakter yang bertolak belakang.`
+      };
+    }
+
+    function generatePlotTwist(score, nameA, nameB, cityA, cityB, mode) {
+      const twistsHigh = [
+        `Plot twist-nya: awalnya ${nameA} cuma niat iseng balas story ${nameB} dari ${cityB}, eh malah keterusan bahas masa depan sampai subuh. Hati-hati, teman-teman terdekat kalian sudah mulai curiga dan siap menagih pajak jadian!`,
+        `Di balik layar gengsi masing-masing, sebenarnya ${nameB} sering ngecek profil ${nameA} berkali-kali sebelum tidur. Kalau kalian berani jujur soal perasaan dalam 14 hari ke depan, status "${mode}" bakal naik level drastis.`
+      ];
+      const twistsMid = [
+        `Plot twist-nya: ${nameA} dan ${nameB} sama-sama nunggu siapa yang nge-chat duluan karena takut kelihatan terlalu berharap. Padahal kalau salah satu berani ngajak ketemuan di ${cityB} atau ${cityA}, suasananya langsung cair dalam 5 menit pertama.`,
+        `Hati-hati sama salah paham lewat teks! Nada chat ${nameA} yang singkat sering dikira lagi bad mood oleh ${nameB}, padahal aslinya cuma lagi bingung mau ngetik apa biar kelihatan keren.`
+      ];
+      const twistsLow = [
+        `Plot twist-nya: meski skor algoritma terlihat menantang, justru pasangan dengan perbedaan karakter ekstrem antara ${cityA} dan ${cityB} sering bikin orang sekitar kaget karena tiba-tiba awet bertahun-tahun. Kuncinya cuma satu: turunin ego masing-masing!`
+      ];
+
+      const hash = deterministicHash(`${nameA}-${nameB}-${mode}`);
+      if (score >= 75) return twistsHigh[hash % twistsHigh.length];
+      if (score >= 50) return twistsMid[hash % twistsMid.length];
+      return twistsLow[hash % twistsLow.length];
+    }
+
+    // ==========================================
+    // 4. EKSEKUSI PERHITUNGAN & RENDER UI
+    // ==========================================
+    function calculateCompatibility() {
+      const rawNameA = document.getElementById("name-a").value.trim();
+      const rawCityA = document.getElementById("city-a").value.trim();
+      const rawNameB = document.getElementById("name-b").value.trim();
+      const rawCityB = document.getElementById("city-b").value.trim();
+
+      if (!rawNameA || !rawCityA || !rawNameB || !rawCityB) {
+        showToast("Lengkapi dulu nama dan asal kota kalian berdua ya!");
+        return;
+      }
+
+      // Simulasi loading singkat agar terasa dinamis
+      const btn = document.getElementById("calculate-btn");
+      const btnText = document.getElementById("calc-text");
+      const btnIcon = document.getElementById("calc-icon");
+      btn.disabled = true;
+      btnIcon.textContent = "⏳";
+      btnText.textContent = "MENGANALISIS FREKUENSI & KOTA...";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btnIcon.textContent = "🔮";
+        btnText.textContent = "HITUNG CHEMISTRY KAMI";
+
+        // Urutkan nama agar A+B dan B+A menghasilkan skor inti yang konsisten
+        const sortedNames = [rawNameA.toLowerCase(), rawNameB.toLowerCase()].sort().join("::");
+        const sortedCities = [rawCityA.toLowerCase(), rawCityB.toLowerCase()].sort().join("::");
+        const nameSeed = deterministicHash(sortedNames);
+        const fullSeed = deterministicHash(`${sortedNames}|${sortedCities}|${selectedMode}`);
+
+        const cityObjA = normalizeCity(rawCityA);
+        const cityObjB = normalizeCity(rawCityB);
+        const citySynergy = analyzeCitySynergy(cityObjA, cityObjB, rawNameA, rawNameB, nameSeed);
+
+        // Hitung skor utama (rentang realistis 34% - 99%)
+        let rawScore = 40 + (nameSeed % 54) + citySynergy.bonus;
+        if (selectedMode === "Sudah Pacaran") rawScore += 5;
+        if (selectedMode === "HTS / Situasi Rumit") rawScore -= 3;
+        const finalScore = Math.max(28, Math.min(99, rawScore));
+
+        // 4 Dimensi Sub-skor
+        const humorScore = Math.max(35, Math.min(99, 48 + ((fullSeed >> 3) % 50)));
+        const loyaltyScore = Math.max(32, Math.min(99, 45 + ((fullSeed >> 6) % 52)));
+        const foodScore = Math.max(40, Math.min(99, 52 + ((fullSeed >> 9) % 46)));
+        const ldrScore = Math.max(30, Math.min(99, citySynergy.ldrScore));
+
+        const archetype = generateArchetype(finalScore, citySynergy, selectedMode, rawNameA, rawNameB);
+        const plotTwist = generatePlotTwist(finalScore, rawNameA, rawNameB, cityObjA.display, cityObjB.display, selectedMode);
+        const regNumber = `LV-2026-${String(fullSeed % 9000 + 1000)}`;
+
+        lastResultData = {
+          nameA: rawNameA,
+          cityA: cityObjA.display,
+          nameB: rawNameB,
+          cityB: cityObjB.display,
+          mode: selectedMode,
+          score: finalScore,
+          archetype,
+          stats: { humorScore, loyaltyScore, foodScore, ldrScore },
+          citySynergy,
+          plotTwist,
+          regNumber,
+          timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        };
+
+        renderResultUI(lastResultData);
+        saveToHistory(lastResultData);
+      }, 360);
+    }
+
+    function renderResultUI(data) {
+      const wrapper = document.getElementById("result-wrapper");
+      wrapper.classList.remove("hidden");
+
+      // Animasi Circular Progress Ring
+      const ring = document.getElementById("progress-ring");
+      const circumference = 326.72;
+      const offset = circumference - (data.score / 100) * circumference;
+      ring.style.strokeDashoffset = offset;
+
+      // Animasi Angka Naik
+      animateNumber("score-number", data.score, "%");
+
+      // Header Archetype
+      document.getElementById("archetype-emoji").textContent = data.archetype.emoji;
+      document.getElementById("archetype-tag").textContent = data.archetype.tag;
+      document.getElementById("archetype-title").textContent = data.archetype.title;
+      document.getElementById("archetype-tagline").textContent = data.archetype.tagline;
+
+      document.getElementById("pair-names").textContent = `${data.nameA} & ${data.nameB}`;
+      document.getElementById("pair-cities").textContent = `${data.cityA} ⇄ ${data.cityB}`;
+      document.getElementById("pair-mode").textContent = data.mode;
+
+      // 4 Meteran Dimensi
+      setBar("stat-humor", data.stats.humorScore);
+      setBar("stat-loyalty", data.stats.loyaltyScore);
+      setBar("stat-food", data.stats.foodScore);
+      setBar("stat-ldr", data.stats.ldrScore);
+
+      // Analisis Kota & Date Idea
+      document.getElementById("city-badge").textContent = data.citySynergy.badge;
+      document.getElementById("city-headline").textContent = data.citySynergy.headline;
+      document.getElementById("city-analysis").textContent = data.citySynergy.analysis;
+      document.getElementById("timezone-info").textContent = data.citySynergy.tzInfo;
+      document.getElementById("ldr-risk").textContent = data.citySynergy.risk;
+
+      document.getElementById("date-title").textContent = data.citySynergy.dateTitle;
+      document.getElementById("date-desc").textContent = data.citySynergy.dateDesc;
+      document.getElementById("date-tip").textContent = data.citySynergy.dateTip;
+
+      // Plot Twist & Struk
+      document.getElementById("plot-twist-text").textContent = data.plotTwist;
+      document.getElementById("receipt-id").textContent = `NO. REG: #${data.regNumber}`;
+      document.getElementById("receipt-a").textContent = `${data.nameA} (${data.cityA})`;
+      document.getElementById("receipt-b").textContent = `${data.nameB} (${data.cityB})`;
+
+      // Smooth scroll ke hasil
+      wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function setBar(prefix, value) {
+      document.getElementById(`${prefix}-val`).textContent = `${value}%`;
+      document.getElementById(`${prefix}-bar`).style.width = `${value}%`;
+    }
+
+    function animateNumber(elementId, target, suffix = "") {
+      const el = document.getElementById(elementId);
+      let current = 0;
+      const step = Math.max(1, Math.ceil(target / 25));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = `${current}${suffix}`;
+      }, 24);
+    }
+
+    // ==========================================
+    // 5. SHARE KE THREADS & EXPORT KARTU PNG
+    // ==========================================
+    function copyForThreads() {
+      if (!lastResultData) return;
+      const d = lastResultData;
+
+      const shareText =
+`💘 Love & City Chemistry Result
+${d.nameA} (${d.cityA}) ⇄ ${d.nameB} (${d.cityB})
+Status: ${d.mode}
+
+📊 Skor Kecocokan: ${d.score}%
+${d.archetype.emoji} Gelar: ${d.archetype.title}
+🗺️ Status Jarak: ${d.citySynergy.badge}
+
+😂 Frekuensi Receh: ${d.stats.humorScore}%
+🛡️ Anti-Ghosting: ${d.stats.loyaltyScore}%
+✈️ Daya Tahan LDR: ${d.stats.ldrScore}%
+
+Cek punya kalian juga! ✨`;
+
+      const helper = document.getElementById("clipboard-helper");
+      helper.value = shareText;
+      helper.classList.remove("sr-only");
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand("copy");
+        showToast("Hasil kecocokan disalin! Siap paste ke Threads.");
+      } catch (err) {
+        showToast("Gagal menyalin otomatis, silakan salin manual.");
+      }
+      helper.classList.add("sr-only");
+    }
+
+    function downloadReceiptPNG() {
+      if (!lastResultData) return;
+      const d = lastResultData;
+      const canvas = document.getElementById("export-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Background Gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bgGrad.addColorStop(0, "#09090F");
+      bgGrad.addColorStop(0.5, "#170F24");
+      bgGrad.addColorStop(1, "#0F0A18");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Decorative Glow Circles
+      ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
+      ctx.beginPath();
+      ctx.arc(900, 200, 320, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(139, 92, 246, 0.14)";
+      ctx.beginPath();
+      ctx.arc(180, 1150, 340, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Card Frame
+      ctx.fillStyle = "rgba(24, 24, 38, 0.92)";
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 70, 80, 940, 1190, 44, true, true);
+
+      // Header Tag
+      ctx.fillStyle = "#FDA4AF";
+      ctx.font = "bold 26px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("LOVE & CITY CHEMISTRY CERTIFICATE", 540, 165);
+
+      ctx.fillStyle = "#64748B";
+      ctx.font = "22px monospace";
+      ctx.fillText(`NO. REG: #${d.regNumber} • ${d.mode.toUpperCase()}`, 540, 210);
+
+      // Score Ring
+      const centerX = 540;
+      const centerY = 410;
+      const radius = 140;
+
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const ringGrad = ctx.createLinearGradient(380, 260, 700, 560);
+      ringGrad.addColorStop(0, "#F43F5E");
+      ringGrad.addColorStop(1, "#8B5CF6");
+      ctx.strokeStyle = ringGrad;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (d.score / 100)));
+      ctx.stroke();
+
+      // Score Text
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 84px sans-serif";
+      ctx.fillText(`${d.score}%`, centerX, centerY + 25);
+
+      ctx.fillStyle = "#FDA4AF";
+      ctx.font = "bold 22px monospace";
+      ctx.fillText("MATCH RATE", centerX, centerY + 65);
+
+      // Pair Names & Cities
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 44px sans-serif";
+      ctx.fillText(`${d.nameA}  &  ${d.nameB}`, 540, 640);
+
+      ctx.fillStyle = "#F43F5E";
+      ctx.font = "bold 28px monospace";
+      ctx.fillText(`${d.cityA}  ⇄  ${d.cityB}`, 540, 692);
+
+      // Archetype Box
+      ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+      roundRect(ctx, 130, 740, 820, 125, 24, true, false);
+
+      ctx.fillStyle = "#FECDD3";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText(`${d.archetype.emoji} ${d.archetype.title}`, 540, 795);
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "24px monospace";
+      ctx.fillText(d.citySynergy.badge, 540, 838);
+
+      // Stats Rows
+      const rows = [
+        { label: "Frekuensi Bercanda & Receh", val: d.stats.humorScore },
+        { label: "Ketahanan Mental & Anti-Ghosting", val: d.stats.loyaltyScore },
+        { label: "Kekompakan Jajan & Kuliner", val: d.stats.foodScore },
+        { label: "Daya Tahan Jarak Kota / LDR", val: d.stats.ldrScore }
+      ];
+
+      ctx.textAlign = "left";
+      rows.forEach((r, idx) => {
+        const y = 935 + idx * 64;
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = "600 25px sans-serif";
+        ctx.fillText(r.label, 140, y);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FB7185";
+        ctx.font = "bold 26px monospace";
+        ctx.fillText(`${r.val}%`, 940, y);
+        ctx.textAlign = "left";
+      });
+
+      // Footer
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#64748B";
+      ctx.font = "22px monospace";
+      ctx.fillText("Generated by Love & City Chemistry Calculator", 540, 1220);
+
+      // Trigger Download
+      const link = document.createElement("a");
+      link.download = `chemistry-${d.nameA.toLowerCase()}-${d.nameB.toLowerCase()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      showToast("Kartu sertifikat PNG berhasil diunduh!");
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    // ==========================================
+    // 6. RIWAYAT CEK (LOCALSTORAGE)
+    // ==========================================
+    const STORAGE_KEY = "love_city_chemistry_history_v1";
+
+    function saveToHistory(entry) {
+      try {
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        // Hindari duplikat persis berurutan
+        list = list.filter(
+          item => !(item.nameA === entry.nameA && item.nameB === entry.nameB && item.cityA === entry.cityA && item.cityB === entry.cityB && item.mode === entry.mode)
+        );
+        list.unshift(entry);
+        list = list.slice(0, 5);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        renderHistory();
+      } catch (e) {
+        // Abaikan jika storage diblokir
+      }
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("history-list");
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        list = [];
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 font-mono">Belum ada riwayat pengecekan. Yuk mulai tes pertama!</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, index) => `
+        <button type="button" onclick="loadHistoryItem(${index})" class="w-full text-left p-3.5 rounded-2xl bg-slate-950/70 hover:bg-slate-900 border border-white/5 hover:border-rose-500/40 transition-all flex items-center justify-between gap-3 cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">
+              ${escapeHtml(item.nameA)} &amp; ${escapeHtml(item.nameB)}
+            </div>
+            <div class="text-xs font-mono text-slate-400 truncate mt-0.5">
+              ${escapeHtml(item.cityA)} ⇄ ${escapeHtml(item.cityB)} • ${escapeHtml(item.mode)}
+            </div>
+          </div>
+          <div class="shrink-0 flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-mono text-xs font-bold">
+              ${item.score}%
+            </span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function loadHistoryItem(index) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const item = list[index];
+        if (!item) return;
+
+        document.getElementById("name-a").value = item.nameA;
+        document.getElementById("city-a").value = item.cityA;
+        document.getElementById("name-b").value = item.nameB;
+        document.getElementById("city-b").value = item.cityB;
+
+        const targetPill = Array.from(document.querySelectorAll(".mode-pill")).find(
+          p => p.getAttribute("data-mode") === item.mode
+        );
+        if (targetPill) selectMode(targetPill);
+
+        lastResultData = item;
+        renderResultUI(item);
+      } catch (e) {}
+    }
+
+    function clearHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderHistory();
+      showToast("Riwayat pengecekan dibersihkan.");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Toast Helper
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+      }, 3000);
+    }
+
+    // Init saat halaman selesai dimuat
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
